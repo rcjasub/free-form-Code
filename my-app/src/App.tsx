@@ -1213,7 +1213,7 @@ export default function App() {
 
   async function logOut() {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
-    navigate("/");
+    navigate("/login");
   }
 
   function handleMoveToAccount() {
@@ -1407,14 +1407,7 @@ export default function App() {
       {/* left: canvas actions, account and theme */}
       <Sidebar
         onOpenChange={setSidebarOpen}
-        header={
-          // Guests have no dashboard, so it takes them back to the start page.
-          <SidebarBrand
-            name="free-form"
-            title={isGuest ? "Back to the start page" : "Dashboard"}
-            onClick={() => navigate(isGuest ? "/" : "/dashboard")}
-          />
-        }
+        header={<SidebarBrand name="free-form" />}
         footer={
           <>
             <SidebarControl icon={<BackgroundIcon background={background} />} label="Background">
@@ -1444,7 +1437,7 @@ export default function App() {
           icon={<Network />}
           label="Visualize repo"
           title={isGuest ? "Sign up to draw a repo's architecture" : "Draw a GitHub repo's architecture"}
-          onClick={() => (isGuest ? navigate("/", { state: { mode: "register" } }) : setVisualizeOpen(true))}
+          onClick={() => (isGuest ? navigate("/login", { state: { mode: "register" } }) : setVisualizeOpen(true))}
         />
         {isGuest && (
           <>
@@ -1467,7 +1460,7 @@ export default function App() {
               onMouseEnter={() => setSignUpDraw((n) => n + 1)}
               label="Sign up"
               title={isLocal ? "Sign up to keep this canvas" : "Sign up to save more canvases"}
-              onClick={() => navigate("/", { state: { mode: "register" } })}
+              onClick={() => navigate("/login", { state: { mode: "register" } })}
             />
           )
         )}

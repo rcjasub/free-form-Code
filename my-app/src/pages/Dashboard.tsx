@@ -232,7 +232,7 @@ export default function Dashboard() {
       try {
         const me = await getMe();
         if (!me) {
-          navigate("/");
+          navigate("/login");
           return;
         }
         const { data } = await axios.get("/api/canvases", { withCredentials: true });
@@ -244,7 +244,7 @@ export default function Dashboard() {
         setCanvases(data);
         loadPreviews();
       } catch {
-        navigate("/");
+        navigate("/login");
       } finally {
         setLoading(false);
       }
@@ -324,7 +324,7 @@ export default function Dashboard() {
 
   async function signOut() {
     await axios.post("/api/auth/logout", {}, { withCredentials: true });
-    navigate("/");
+    navigate("/login");
   }
 
   const filtered = canvases.filter((c) =>
@@ -372,7 +372,7 @@ export default function Dashboard() {
         canvasCount={loading ? null : canvases.length}
         onClose={closeDeleteDialog}
         // signed out by the server; back to the start, with no way back here
-        onDeleted={() => navigate("/", { replace: true })}
+        onDeleted={() => navigate("/login", { replace: true })}
       />
 
       {/* content */}

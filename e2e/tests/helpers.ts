@@ -22,10 +22,10 @@ export async function mouseOnCanvas(page: Page) {
   }
 }
 
-// Opens a canvas that lives in this browser, as someone without an account.
+// Opens a canvas that lives in this browser, as someone without an account:
+// the first page is that canvas, no sign-in first.
 export async function startAsGuest(page: Page) {
   await page.goto("/");
-  await page.getByText("Try without an account").click();
   await expect(page).toHaveURL(/\/canvas\/local$/);
   await expect(page.getByTitle(/^Rectangle/)).toBeVisible();
   await mouseOnCanvas(page);

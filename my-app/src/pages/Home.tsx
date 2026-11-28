@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import { TextRoll } from "@/components/TextRoll";
-import Particles from "@/components/Particles";
+import TopologyField from "@/components/ui/topology-field";
+import { FlowButton } from "@/components/ui/flow-button";
 import { getMe } from "@/API/auth";
 import { getMyCanvases } from "@/API/canvas";
 import { LOCAL_CANVAS_ID, getAllBlocks, hasBlocks } from "@/lib/localCanvas";
@@ -12,6 +14,12 @@ type AuthMode = "login" | "register";
 
 // No border or focus ring: a filled field reads as an input on its own (like
 // the dashboard's search bar); it lightens a little while you type in it.
+// Switching between Login and Register: the underline slides across, the
+// Username field opens or closes in place, the button's label crossfades.
+// With reduced motion turned on, they just switch.
+const SWITCH = { duration: 0.22, ease: [0.4, 0, 0.2, 1] } as const;
+const FORM_GAP = 12; // the form's gap-3
+
 const FIELD =
   "w-full px-3 py-2 text-sm rounded-lg border-0 outline-none bg-[#232329] focus:bg-[#2c2c36] transition-colors text-white placeholder:text-gray-400";
 
@@ -34,6 +42,8 @@ export default function Home() {
   const [offerBrowserCanvas, setOfferBrowserCanvas] = useState(false);
   const [adding, setAdding] = useState(false);
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
+  const switchTransition = reduce ? { duration: 0 } : SWITCH;
 
   function showError(err: unknown) {
     const response = axios.isAxiosError(err) ? err.response : undefined;
@@ -132,18 +142,9 @@ export default function Home() {
 
   return (
     <div className="dot-cursor min-h-screen flex items-center justify-center bg-[#121212] relative overflow-hidden">
+      {/* the animated network behind log in and sign up; it never takes the mouse */}
       <div className="absolute inset-0 pointer-events-none">
-        <Particles
-          particleColors={["#ffffff"]}
-          particleCount={200}
-          particleSpread={10}
-          speed={0.1}
-          particleBaseSize={100}
-          moveParticlesOnHover
-          alphaParticles={false}
-          disableRotation={false}
-          pixelRatio={1}
-        />
+        <TopologyField />
       </div>
       <div className="w-full max-w-sm px-6 relative z-10">
 
@@ -156,27 +157,26 @@ export default function Home() {
         </div>
 
         {/* tabs */}
-        <div className="flex border-b border-[#3c3c4a] mb-6">
-          <button
-            onClick={() => setMode("login")}
-            className={`flex-1 pb-2 text-sm font-medium transition-colors ${
-              mode === "login"
-                ? "border-b-2 border-white text-white"
-                : "text-gray-400 hover:text-gray-600"
-            }`}
-          >
-            Login
-          </button>
-          <button
-            onClick={() => setMode("register")}
-            className={`flex-1 pb-2 text-sm font-medium transition-colors ${
-              mode === "register"
-                ? "border-b-2 border-white text-white"
-                : "text-gray-400 hover:text-gray-600"
-            }`}
-          >
-            Register
-          </button>
+        <div className="relative flex border-b border-[#3c3c4a] mb-6">
+          {(["login", "register"] as const).map((m) => (
+            <button
+              key={m}
+              onClick={() => setMode(m)}
+              className={`flex-1 pb-2 text-sm font-medium transition-colors duration-200 ${
+                mode === m ? "text-white" : "text-gray-400 hover:text-gray-200"
+              }`}
+            >
+              {m === "login" ? "Login" : "Register"}
+            </button>
+          ))}
+          {/* one underline that slides under the chosen tab */}
+          <motion.div
+            aria-hidden
+            className="absolute -bottom-px left-0 h-0.5 w-1/2 bg-white"
+            initial={false}
+            animate={{ x: mode === "login" ? "0%" : "100%" }}
+            transition={switchTransition}
+          />
         </div>
 
         {offerBrowserCanvas ? (
@@ -206,15 +206,28 @@ export default function Home() {
         <>
         {/* form */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          {mode === "register" && (
-            <input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className={FIELD}
-            />
-          )}
+          {/* opens and closes in place; the negative margin takes back the
+              form's gap while it's shut, so nothing jumps */}
+          <AnimatePresence initial={false}>
+            {mode === "register" && (
+              <motion.div
+                key="username"
+                className="overflow-hidden"
+                initial={{ height: 0, opacity: 0, marginBottom: -FORM_GAP }}
+                animate={{ height: "auto", opacity: 1, marginBottom: 0 }}
+                exit={{ height: 0, opacity: 0, marginBottom: -FORM_GAP }}
+                transition={switchTransition}
+              >
+                <input
+                  type="text"
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className={FIELD}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
           <input
             type="email"
             placeholder="Email"
@@ -236,17 +249,22 @@ export default function Home() {
             type="submit"
             className="w-full py-2 text-sm font-medium rounded-lg bg-white text-gray-900 hover:opacity-90 transition-opacity mt-1"
           >
-            {mode === "login" ? "Sign in" : "Create account"}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={mode}
+                className="inline-block"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.12 }}
+              >
+                {mode === "login" ? "Sign in" : "Create account"}
+              </motion.span>
+            </AnimatePresence>
           </button>
         </form>
 
-        <button
-          type="button"
-          onClick={handleTryAsGuest}
-          className="w-full mt-4 text-sm text-gray-400 hover:text-white transition-colors"
-        >
-          Try without an account →
-        </button>
+        <FlowButton text="Try without an account" onClick={handleTryAsGuest} className="w-full mt-4" />
         </>
         )}
       </div>

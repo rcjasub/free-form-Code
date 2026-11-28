@@ -1200,7 +1200,7 @@ export default function SharedCanvas() {
           onClick={() =>
             username
               ? navigate("/dashboard")
-              : navigate("/", { state: { mode: "register", redirect: location.pathname + location.search } })
+              : navigate("/login", { state: { mode: "register", redirect: location.pathname + location.search } })
           }
           title={username ? "Go to your canvases" : "Sign up or log in to make your own canvases"}
           className="text-xs font-semibold tracking-widest uppercase text-gray-500 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white transition-colors"

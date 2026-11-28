@@ -479,6 +479,6 @@ test.describe("signed in", () => {
 test("a guest is asked to sign up instead", async ({ page }) => {
   await startAsGuest(page);
   await page.getByTitle("Sign up to draw a repo's architecture").click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("dialog", { name: "Visualize a repo" })).toHaveCount(0);
 });

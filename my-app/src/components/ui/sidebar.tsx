@@ -178,14 +178,15 @@ export function SidebarSeparator() {
   return <div className="my-1 h-px w-full shrink-0 bg-gray-200 dark:bg-[#2e2e3a]" />;
 }
 
-// The header's brand: a letter tile, and the name once open.
-export function SidebarBrand({ name, title, onClick }: { name: string; title: string; onClick: () => void }) {
+// The header's brand: a letter tile, and the name once open. Just a label:
+// the Dashboard item below goes to your canvases.
+export function SidebarBrand({ name }: { name: string }) {
   return (
-    <button type="button" onClick={onClick} title={title} className={cn(ROW, ROW_HOVER)}>
+    <div className={cn(ROW, "cursor-default select-none")}>
       <span className="flex size-4 shrink-0 items-center justify-center rounded bg-gray-900 text-[10px] font-semibold uppercase text-white dark:bg-[#f5f5f5] dark:text-gray-900">
         {name[0]}
       </span>
       <Label className="text-[11px] font-semibold uppercase tracking-widest">{name}</Label>
-    </button>
+    </div>
   );
 }

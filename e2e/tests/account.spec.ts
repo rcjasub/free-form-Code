@@ -16,7 +16,7 @@ test("an account's whole life: sign up, make a canvas, then delete it all from t
   const password = randomBytes(18).toString("base64url");
 
   // sign up, and land on the dashboard
-  await page.goto("/");
+  await page.goto("/login");
   await page.getByRole("button", { name: "Register" }).click();
   await page.getByPlaceholder("Username").fill(username);
   await page.getByPlaceholder("Email").fill(`${username}@example.com`);
@@ -56,7 +56,7 @@ test("an account's whole life: sign up, make a canvas, then delete it all from t
   // the right one deletes it, and signs this browser out
   await dialog.getByPlaceholder("Password").fill(password);
   await confirm.click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/login$/);
   expect((await (await page.request.get("/api/auth/me")).json()).user).toBeNull();
 
   // the canvas and its share link are gone
@@ -66,7 +66,7 @@ test("an account's whole life: sign up, make a canvas, then delete it all from t
   expect((await (await other.request.get("/api/auth/me")).json()).user).toBeNull();
   const otherPage = await other.newPage();
   await otherPage.goto("/dashboard");
-  await expect(otherPage).toHaveURL(/\/$/);
+  await expect(otherPage).toHaveURL(/\/login$/);
   await other.close();
 });
 

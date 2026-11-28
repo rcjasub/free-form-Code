@@ -4,6 +4,7 @@ import { ThemeProvider } from 'next-themes'
 import './index.css'
 import App from './App.tsx'
 import Home from './pages/Home.tsx'
+import Landing from './pages/Landing.tsx'
 import Dashboard from './pages/Dashboard.tsx'
 import SharedCanvas from './pages/SharedCanvas.tsx'
 import LocalCanvasGate from './components/LocalCanvasGate.tsx'
@@ -26,7 +27,8 @@ function Root() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Home />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/canvas/:canvasId" element={<CanvasPage />} />
         <Route path="/canvas/share/:shareId" element={<SharedCanvas />} />
