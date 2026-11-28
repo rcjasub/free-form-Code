@@ -26,6 +26,8 @@ import { useSnapGhosts, SNAP_FADED_OPACITY } from "./hooks/useSnapGhosts";
 import ScrollToContent from "./components/ScrollToContent";
 import { useSavedView } from "./hooks/useSavedView";
 import { useLivePan } from "./hooks/useLivePan";
+import { useWheelZoom } from "./hooks/useWheelZoom";
+import { useInnerHit } from "./hooks/useInnerHit";
 import { ThemeIcon, useThemeToggle } from "./components/ThemeToggle";
 import { Sidebar, SidebarBrand, SidebarControl, SidebarItem, SidebarNote, SidebarSeparator } from "./components/ui/sidebar";
 import BackgroundPicker, { BackgroundIcon } from "./components/BackgroundPicker";
@@ -233,6 +235,8 @@ export default function App() {
     };
   }, []);
   // undo stack — see hooks/useCanvasHistory
+  // before useCanvasHistory: a press inside a bigger box goes to the smaller thing in it
+  useInnerHit(mode === "select" || mode === "text");
   const history = useCanvasHistory(nodes);
   // each drawing being resized right now -> how it looked before the drag
   const resizeStart = useRef<Record<string, Node>>({});
@@ -255,6 +259,7 @@ export default function App() {
 
   // panning moves the canvas directly; the offset state follows when it settles
   const { panTo, endPan, panning } = useLivePan({ canvasRef, rootRef, offsetRef, scaleRef, setOffset });
+  useWheelZoom({ rootRef, offsetRef, scaleRef, setOffset, setScale, endPan });
 
   // keep refs in sync (mid-pan, offsetRef is ahead of the state: see useLivePan)
   useEffect(() => {
@@ -593,6 +598,7 @@ export default function App() {
   }
 
   function handleWheel(e: React.WheelEvent) {
+    if (e.ctrlKey || e.metaKey) return; // zooms instead (useWheelZoom)
     e.preventDefault();
     panTo({ x: offsetRef.current.x - e.deltaX, y: offsetRef.current.y - e.deltaY }, true);
   }

@@ -30,10 +30,10 @@ const DEFAULT_FONT_SIZE = 14;
 // How much bigger than the default font a block's text is (--block-scale),
 // and the gentler scale its run button and language picker take from it
 // (--controls-scale): the text's scale to the power CONTROLS_GROWTH, so at
-// twice the text they're about 1.6x, at four times about 2.5x, at half
-// about 0.64x. They stay in proportion to the block without getting huge
+// twice the text they're about 1.75x, at four times about 3x, at half
+// about 0.57x. They stay in proportion to the block without getting huge
 // on a big one or unreadable on a small one.
-const CONTROLS_GROWTH = 0.65;
+const CONTROLS_GROWTH = 0.8;
 const fontScale = (font: number | null | undefined) => (font ?? DEFAULT_FONT_SIZE) / DEFAULT_FONT_SIZE;
 const controlsScale = (scale: number) => scale ** CONTROLS_GROWTH;
 const TEXT_LIMITS: ResizeLimits = { minWidth: 40, maxWidth: 4000, minFont: 6, maxFont: 200 };
@@ -459,6 +459,7 @@ export default React.memo(function FloatingNode({
       {!editing && (mode === "select" || mode === "text") && (
         <div
           // the grab hand, like drawings and images
+          data-box-hit // a press on something smaller inside goes to it (lib/innerHit)
           className={`absolute inset-0 z-10 ${mode === "text" ? "cursor-text" : "cursor-grab active:cursor-grabbing"}`}
           onMouseDown={(e) =>
             handleDragMouseDown(e, mode === "text" ? (up) => startEditing(up.clientX, up.clientY) : undefined)

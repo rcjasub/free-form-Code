@@ -47,9 +47,9 @@ test("scaling a code block scales its run button and language picker gently with
 
   await expect.poll(textFont).toBeGreaterThan(before.text * 1.5);
   const scale = (await textFont()) / before.text;
-  // both grew, but more gently than the text: by its scale to the 0.65
+  // both grew, but more gently than the text: by its scale to the 0.8
   // (CONTROLS_GROWTH in FloatingNode), each from its own default size
-  const gentle = scale ** 0.65;
+  const gentle = scale ** 0.8;
   expect((await fontSize(page, "[data-run]")) / before.run).toBeCloseTo(gentle, 1);
   expect((await fontSize(page, "[data-language-picker]")) / before.picker).toBeCloseTo(gentle, 1);
 

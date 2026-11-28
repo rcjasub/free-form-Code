@@ -14,6 +14,8 @@ import { useSnapGhosts, SNAP_FADED_OPACITY } from "@/hooks/useSnapGhosts";
 import ScrollToContent from "@/components/ScrollToContent";
 import { useSavedView } from "@/hooks/useSavedView";
 import { useLivePan } from "@/hooks/useLivePan";
+import { useWheelZoom } from "@/hooks/useWheelZoom";
+import { useInnerHit } from "@/hooks/useInnerHit";
 import DrawingNode, { type Point } from "@/components/DrawingNode";
 import ImageNode from "@/components/ImageNode";
 import CanvasContextMenu from "@/components/CanvasContextMenu";
@@ -180,6 +182,8 @@ export default function SharedCanvas() {
   const activeTool: Mode = editingText ? "text" : mode;
 
   // undo stack — see hooks/useCanvasHistory
+  // before useCanvasHistory: a press inside a bigger box goes to the smaller thing in it
+  useInnerHit(mode === "select" || mode === "text");
   const history = useCanvasHistory(nodes);
   // each drawing being resized right now -> how it looked before the drag
   const resizeStart = useRef<Record<string, Node>>({});
@@ -216,6 +220,7 @@ export default function SharedCanvas() {
   useSavedView(shareId ? `share:${shareId}` : null, scale, offset, setScale, setOffset);
   // panning moves the canvas directly; the offset state follows when it settles
   const { panTo, endPan, panning } = useLivePan({ canvasRef, rootRef, offsetRef, scaleRef, setOffset });
+  useWheelZoom({ rootRef, offsetRef, scaleRef, setOffset, setScale, endPan });
   // mid-pan, offsetRef is ahead of the state (see useLivePan)
   useEffect(() => { if (!panning.current) offsetRef.current = offset; }, [offset, panning]);
   useEffect(() => { scaleRef.current = scale; }, [scale]);
@@ -367,6 +372,7 @@ export default function SharedCanvas() {
   }, []);
 
   function handleWheel(e: React.WheelEvent) {
+    if (e.ctrlKey || e.metaKey) return; // zooms instead (useWheelZoom)
     e.preventDefault();
     panTo({ x: offsetRef.current.x - e.deltaX, y: offsetRef.current.y - e.deltaY }, true);
   }

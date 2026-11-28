@@ -248,6 +248,8 @@ export default React.memo(function ShapeNode({
       ref={containerRef}
       data-node-id={id}
       data-flow-target={flowTarget || undefined}
+      // unfilled: a press inside goes to anything smaller in there (lib/innerHit)
+      data-box-hit={shape.fill === TRANSPARENT || undefined}
       className={`absolute group outline-none${introDelay !== undefined ? " intro-in" : ""}`}
       style={{
         ...(introDelay !== undefined && ({ "--intro-delay": `${introDelay}ms` } as React.CSSProperties)),

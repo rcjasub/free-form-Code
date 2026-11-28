@@ -232,6 +232,7 @@ export default React.memo(function DrawingNode({
           hit-path and the resize handles. */}
       {selected && (mode === "select" || mode === "text") && (
         <div
+          data-box-hit // a press on something smaller inside goes to it (lib/innerHit)
           className="absolute cursor-grab active:cursor-grabbing"
           style={{ inset: -BOX_PAD, pointerEvents: "auto" }}
           onMouseDown={handlePathMouseDown}
