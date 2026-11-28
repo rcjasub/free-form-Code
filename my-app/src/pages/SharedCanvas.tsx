@@ -23,6 +23,8 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import RemoteCursorMarker from "@/components/RemoteCursorMarker";
 import OutputBubble from "@/components/OutputBubble";
 import PresenceMenu from "@/components/PresenceMenu";
+import ShareDrawer from "@/components/ShareDrawer";
+import { LinkIcon, type LinkIconHandle } from "@/components/ui/link-icon";
 import { ThemeToggleButton } from "@/components/ThemeToggle";
 import socket from "@/lib/guestSocket";
 import type { Mode } from "@/App";
@@ -132,6 +134,8 @@ export default function SharedCanvas() {
   const location = useLocation();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+  // the Share button's link animates while the button is hovered
+  const shareIcon = useRef<LinkIconHandle>(null);
 
   const [nodes, setNodes] = useState<Node[]>([]);
   const [outputs, setOutputs] = useState<Output[]>([]);
@@ -1258,6 +1262,26 @@ export default function SharedCanvas() {
               <polygon points="5,3 19,12 5,21" />
             </svg>
           </button>
+        )}
+        {/* pass the canvas on: the same links the owner shares (this one is
+            already public). Someone who can only view gets only the view link. */}
+        {shareId && (
+          <ShareDrawer
+            shareId={shareId}
+            canvasId={undefined}
+            onMakePublic={async () => shareId}
+            canShareEdit={canEdit}
+            isDark={isDark}
+          >
+            <button
+              title="Share canvas"
+              onMouseEnter={() => shareIcon.current?.startAnimation()}
+              onMouseLeave={() => shareIcon.current?.stopAnimation()}
+              className="h-8 flex items-center justify-center rounded shadow-[0_2px_8px_rgba(0,0,0,0.12)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.6)] transition-colors px-2 text-xs bg-white text-gray-400 hover:text-gray-700 dark:bg-[#232329] dark:text-[#9b9ba8] dark:hover:text-[#f5f5f5]"
+            >
+              <LinkIcon ref={shareIcon} size={14} />
+            </button>
+          </ShareDrawer>
         )}
         <BackgroundPicker
           value={background}

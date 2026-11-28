@@ -5,7 +5,7 @@ import { useGroupDragFrames } from "./hooks/useGroupDragFrames";
 import { useDragAssist } from "./hooks/useDragAssist";
 import AlignmentGuides from "./components/AlignmentGuides";
 import { useTheme } from "next-themes";
-import { CloudUpload, HardDrive, LayoutDashboard, LogOut, Network, RefreshCw } from "lucide-react";
+import { CloudUpload, HardDrive, LayoutDashboard, LogOut, Network, RefreshCw, Share2 } from "lucide-react";
 import { motion } from "motion/react";
 import { SIDEBAR_TRANSITION, sidebarOpenShift } from "./lib/sidebarLayout";
 import { useParams, useNavigate } from "react-router-dom";
@@ -1432,6 +1432,16 @@ export default function App() {
           </SidebarNote>
         )}
         {!isGuest && <SidebarItem icon={<LayoutDashboard />} label="Dashboard" onClick={() => navigate("/dashboard")} />}
+        {/* the same Share as the top-right button (the drawer opens on click) */}
+        <ShareDrawer
+          shareId={shareId}
+          canvasId={canvasId}
+          onMakePublic={handleShare}
+          onMoveOnline={isLocal ? moveOnline : undefined}
+          isDark={isDark}
+        >
+          <SidebarItem icon={<Share2 />} label="Share" title="Share canvas" onClick={() => {}} />
+        </ShareDrawer>
         {/* AI diagrams are saved with the canvas, so they need an account */}
         <SidebarItem
           icon={<Network />}

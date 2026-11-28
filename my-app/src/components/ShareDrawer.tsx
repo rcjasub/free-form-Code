@@ -12,10 +12,13 @@ interface ShareDrawerProps {
   // so instead of links this offers to move it to the server first.
   onMoveOnline?: () => Promise<void>;
   isDark: boolean;
+  // false for someone who can only view (a collaborator on a view link): they
+  // pass the canvas on as it was shared with them, not with more access
+  canShareEdit?: boolean;
   children: React.ReactNode;
 }
 
-export default function ShareDrawer({ onMakePublic, onMoveOnline, isDark, children }: ShareDrawerProps) {
+export default function ShareDrawer({ onMakePublic, onMoveOnline, isDark, canShareEdit = true, children }: ShareDrawerProps) {
   const [open, setOpen] = useState(false);
   const [copiedView, setCopiedView] = useState(false);
   const [copiedEdit, setCopiedEdit] = useState(false);
@@ -153,6 +156,7 @@ export default function ShareDrawer({ onMakePublic, onMoveOnline, isDark, childr
                 </button>
 
                 {/* can edit */}
+                {canShareEdit && (
                 <button className={optionClass} onClick={() => copyLink("edit")}>
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg ${isDark ? "bg-[#2e2e3a]" : "bg-gray-100"}`}>
@@ -171,6 +175,7 @@ export default function ShareDrawer({ onMakePublic, onMoveOnline, isDark, childr
                     <CopiedIcon size={18} active={copiedEdit} /> {copiedEdit ? "Copied" : "Copy"}
                   </span>
                 </button>
+                )}
               </div>
               </>
               )}
