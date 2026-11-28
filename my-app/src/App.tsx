@@ -32,7 +32,8 @@ import { ThemeIcon, useThemeToggle } from "./components/ThemeToggle";
 import { Sidebar, SidebarBrand, SidebarControl, SidebarItem, SidebarNote, SidebarSeparator } from "./components/ui/sidebar";
 import BackgroundPicker, { BackgroundIcon } from "./components/BackgroundPicker";
 import { useCanvasBackground } from "./hooks/useCanvasBackground";
-import { canvasBackgroundStyle } from "./lib/canvasBackground";
+import { canvasColor } from "./lib/canvasBackground";
+import CanvasBackdrop from "./components/CanvasBackdrop";
 import ShareDrawer from "./components/ShareDrawer";
 import PresenceMenu from "./components/PresenceMenu";
 import socket from "./lib/socket";
@@ -1390,9 +1391,13 @@ export default function App() {
   return (
     <div
       ref={rootRef}
-      className={`relative w-screen h-screen overflow-hidden select-none ${cursorClass}`}
+      // isolate: the background's pattern layers (CanvasBackdrop) sit behind
+      // everything in here, above this color
+      className={`relative isolate w-screen h-screen overflow-hidden select-none ${cursorClass}`}
       style={{
-        ...canvasBackgroundStyle(background, isDark, scale, offset),
+        backgroundColor: canvasColor(isDark),
+        // the pattern layers inherit this, so they scroll with the canvas
+        backgroundPosition: `${offset.x}px ${offset.y}px`,
         cursor: mode === "erase" ? eraserCursor : undefined,
         // touch screens: a finger drag draws instead of scrolling the page
         touchAction: mode === "draw" || isShapeTool(mode) ? "none" : undefined,
@@ -1404,6 +1409,9 @@ export default function App() {
       onMouseDown={handlePanStart}
       onPointerDown={handleDrawPointerDown}
     >
+      {/* the dots or grid, fading when they change */}
+      <CanvasBackdrop background={background} isDark={isDark} scale={scale} />
+
       {/* left: canvas actions, account and theme */}
       <Sidebar
         onOpenChange={setSidebarOpen}

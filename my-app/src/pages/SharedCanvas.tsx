@@ -30,7 +30,8 @@ import socket from "@/lib/guestSocket";
 import type { Mode } from "@/App";
 import BackgroundPicker from "../components/BackgroundPicker";
 import { useCanvasBackground } from "../hooks/useCanvasBackground";
-import { canvasBackgroundStyle } from "../lib/canvasBackground";
+import { canvasColor } from "../lib/canvasBackground";
+import CanvasBackdrop from "../components/CanvasBackdrop";
 import { detectShapeKind } from "@/lib/shapeDetection";
 import { snappedShapeBlock } from "@/hooks/useShapeTool";
 import { DEFAULT_DRAW_STYLE, drawStrokeProps, parseDrawing, parsePoints, serializeDrawing } from "@/lib/points";
@@ -1180,9 +1181,13 @@ export default function SharedCanvas() {
   return (
     <div
       ref={rootRef}
-      className={`relative w-screen h-screen overflow-hidden select-none ${cursorClass}`}
+      // isolate: the background's pattern layers (CanvasBackdrop) sit behind
+      // everything in here, above this color
+      className={`relative isolate w-screen h-screen overflow-hidden select-none ${cursorClass}`}
       style={{
-        ...canvasBackgroundStyle(background, isDark, scale, offset),
+        backgroundColor: canvasColor(isDark),
+        // the pattern layers inherit this, so they scroll with the canvas
+        backgroundPosition: `${offset.x}px ${offset.y}px`,
         cursor: mode === "erase" ? eraserCursor : undefined,
         // touch screens: a finger drag draws instead of scrolling the page
         touchAction: mode === "draw" || isShapeTool(mode) ? "none" : undefined,
@@ -1194,6 +1199,9 @@ export default function SharedCanvas() {
       onMouseDown={handlePanStart}
       onPointerDown={handleDrawPointerDown}
     >
+      {/* the dots or grid, fading when they change */}
+      <CanvasBackdrop background={background} isDark={isDark} scale={scale} />
+
       {/* top-left: the same FREE-FORM branding as the host's canvas, and its
           only link — your canvases if you're logged in, otherwise sign up
           (coming back to this exact link, incl. ?edit=true). Like Excalidraw,

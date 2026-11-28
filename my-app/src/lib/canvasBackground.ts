@@ -36,18 +36,26 @@ export function canvasBackgroundStyle(
   scale: number,
   offset: { x: number; y: number },
 ): React.CSSProperties {
-  const style: React.CSSProperties = { backgroundColor: isDark ? "#121212" : "#ffffff" };
+  const style: React.CSSProperties = { backgroundColor: canvasColor(isDark) };
   if (bg === "blank") return style;
+  return { ...style, backgroundPosition: `${offset.x}px ${offset.y}px`, ...patternStyle(bg, isDark, scale) };
+}
 
-  style.backgroundPosition = `${offset.x}px ${offset.y}px`;
-  if (bg === "grid") return { ...style, ...gridStyle(isDark, scale) };
+export const canvasColor = (isDark: boolean) => (isDark ? "#121212" : "#ffffff");
 
+// Just the pattern (dots or grid lines), sized by the zoom: for a layer of
+// its own, so switching patterns can fade one out and the other in
+// (components/CanvasBackdrop). Blank has none.
+export function patternStyle(bg: CanvasBackground, isDark: boolean, scale: number): React.CSSProperties {
+  if (bg === "blank") return {};
+  if (bg === "grid") return gridStyle(isDark, scale);
   let size = SPACING * scale;
   while (size < MIN_SPACING) size *= 2;
   size = round(size);
-  style.backgroundSize = `${size}px ${size}px`;
-  style.backgroundImage = `radial-gradient(circle, ${isDark ? "#2c2c2c" : "#d1d5db"} 1px, transparent 1px)`;
-  return style;
+  return {
+    backgroundSize: `${size}px ${size}px`,
+    backgroundImage: `radial-gradient(circle, ${isDark ? "#2c2c2c" : "#d1d5db"} 1px, transparent 1px)`,
+  };
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;

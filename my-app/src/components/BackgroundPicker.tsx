@@ -1,3 +1,5 @@
+import { useId } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Grid3x3, Grip, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CANVAS_BACKGROUNDS, type CanvasBackground } from "../lib/canvasBackground";
@@ -13,7 +15,8 @@ export function BackgroundIcon({ background }: { background: CanvasBackground })
 }
 
 // Dots / Grid / Blank as one segmented control: all three in view, the
-// current one raised.
+// current one raised. One raised highlight is shared by the three (like the
+// toolbar's), so picking another slides it over instead of jumping.
 export default function BackgroundPicker({
   value,
   onChange,
@@ -23,6 +26,9 @@ export default function BackgroundPicker({
   onChange: (bg: CanvasBackground) => void;
   className?: string;
 }) {
+  // per picker, so two on screen never trade highlights
+  const highlightId = `background-picker-${useId()}`;
+  const reduce = useReducedMotion();
   return (
     <div
       role="radiogroup"
@@ -40,13 +46,20 @@ export default function BackgroundPicker({
             title={BACKGROUND_OPTIONS[bg].label}
             onClick={() => onChange(bg)}
             className={cn(
-              "flex size-6 items-center justify-center rounded transition-colors [&>svg]:size-3.5",
+              "relative flex size-6 items-center justify-center rounded transition-colors [&_svg]:size-3.5",
               selected
-                ? "bg-white text-gray-900 shadow-sm dark:bg-[#4a4a58] dark:text-[#f5f5f5]"
+                ? "text-gray-900 dark:text-[#f5f5f5]"
                 : "text-gray-400 hover:text-gray-700 dark:text-[#9b9ba8] dark:hover:text-[#f5f5f5]",
             )}
           >
-            {BACKGROUND_OPTIONS[bg].icon}
+            {selected && (
+              <motion.span
+                layoutId={highlightId}
+                className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#4a4a58]"
+                transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 35 }}
+              />
+            )}
+            <span className="relative flex">{BACKGROUND_OPTIONS[bg].icon}</span>
           </button>
         );
       })}
