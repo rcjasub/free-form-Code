@@ -5,7 +5,7 @@ import { useGroupDragFrames } from "./hooks/useGroupDragFrames";
 import { useDragAssist } from "./hooks/useDragAssist";
 import AlignmentGuides from "./components/AlignmentGuides";
 import { useTheme } from "next-themes";
-import { CloudUpload, HardDrive, LayoutDashboard, LogOut, Network, RefreshCw, Share2 } from "lucide-react";
+import { CloudUpload, HardDrive, ImageDown, LayoutDashboard, LogOut, Network, RefreshCw, Share2 } from "lucide-react";
 import { motion } from "motion/react";
 import { SIDEBAR_TRANSITION, sidebarOpenShift } from "./lib/sidebarLayout";
 import { useParams, useNavigate } from "react-router-dom";
@@ -34,6 +34,7 @@ import BackgroundPicker, { BackgroundIcon } from "./components/BackgroundPicker"
 import { useCanvasBackground } from "./hooks/useCanvasBackground";
 import { canvasColor } from "./lib/canvasBackground";
 import CanvasBackdrop from "./components/CanvasBackdrop";
+import ExportImageDialog from "./components/ExportImageDialog";
 import ShareDrawer from "./components/ShareDrawer";
 import PresenceMenu from "./components/PresenceMenu";
 import socket from "./lib/socket";
@@ -971,6 +972,10 @@ export default function App() {
     setView: showDiagram,
   });
   const [visualizeOpen, setVisualizeOpen] = useState(false);
+  // Export image: what was selected when it opened (opening clears the
+  // selection, so its outlines and handles stay out of the picture); null
+  // while closed
+  const [exportSelection, setExportSelection] = useState<string[] | null>(null);
   const closeVisualize = useCallback(() => setVisualizeOpen(false), []);
   // the canvas's latest AI diagram, for its flows (FlowsPanel)
   const [currentArchitecture, setCurrentArchitecture] = useState<Architecture | null>(null);
@@ -1450,6 +1455,15 @@ export default function App() {
         >
           <SidebarItem icon={<Share2 />} label="Share" title="Share canvas" onClick={() => {}} />
         </ShareDrawer>
+        <SidebarItem
+          icon={<ImageDown />}
+          label="Export image"
+          title="Save the canvas as a picture"
+          onClick={() => {
+            setExportSelection(selectedIds);
+            select([]);
+          }}
+        />
         {/* AI diagrams are saved with the canvas, so they need an account */}
         <SidebarItem
           icon={<Network />}
@@ -1493,6 +1507,15 @@ export default function App() {
         )}
       </Sidebar>
       <input ref={importInput} type="file" accept="application/json,.json" hidden onChange={importCanvas} />
+      <ExportImageDialog
+        open={exportSelection !== null}
+        onClose={() => setExportSelection(null)}
+        layer={() => canvasRef.current}
+        zoom={scale}
+        selectedIds={exportSelection ?? []}
+        background={canvasColor(isDark)}
+        isDark={isDark}
+      />
       {canvasId && !isGuest && (
         <VisualizeRepoDialog open={visualizeOpen} canvasId={canvasId} onClose={closeVisualize} onDiagram={placeDiagram} />
       )}
