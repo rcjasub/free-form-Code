@@ -229,6 +229,10 @@ type LiquidProps = {
   id: string;
 };
 
+// Its layers blend (mix-blend-difference / hard-light) with what's under
+// them, so put it in a container with `isolation: isolate` (Tailwind
+// `isolate`): unisolated, the blending reaches the page and stops dialogs'
+// blurred backdrops from blurring anything (see LiquidNewCanvasButton).
 export const Liquid: React.FC<LiquidProps> = ({ isHovered, colors, id }) => {
   return (
     <>

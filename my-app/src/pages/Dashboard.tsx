@@ -24,12 +24,14 @@ function HeaderActions({ onSignOut, onDeleteAccount }: { onSignOut: () => void; 
       <button
         type="button"
         onClick={onSignOut}
-        className="group flex h-8 items-center gap-2 rounded-full pl-3 pr-3.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#FF3B6B]/10 hover:text-[#FF3B6B] dark:text-gray-200 dark:hover:bg-[#FF3B6B]/10 dark:hover:text-[#FF3B6B]"
+        title="Sign out"
+        // on a phone just the icon, so the header fits beside the title
+        className="group flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-2.5 sm:pl-3 sm:pr-3.5 text-sm font-medium text-gray-700 transition-colors hover:bg-[#FF3B6B]/10 hover:text-[#FF3B6B] dark:text-gray-200 dark:hover:bg-[#FF3B6B]/10 dark:hover:text-[#FF3B6B]"
       >
         <span className="transition-transform duration-200 group-hover:translate-x-0.5">
           <LogoutIcon size={15} />
         </span>
-        Sign out
+        <span className="sr-only sm:not-sr-only">Sign out</span>
       </button>
       {onDeleteAccount && (
         <button
@@ -105,8 +107,11 @@ function coverDiameter(w: number, h: number, x: number, y: number) {
 // Dark-mode New canvas button: the ui-layouts liquid button, resized to sit
 // in the toolbar row. A blurred liquid glow behind, the liquid fill clipped
 // to the button, and a transparent <button> on top for clicks + hover.
-// On hover the letters fill with yellow in a circle that grows from where
-// the pointer came in (the Origin Button effect), instead of snapping.
+// At rest it's quieter: the liquid's colors, dimmed, and no glow, so it
+// doesn't shout over the cards. On hover
+// (or keyboard focus) it comes alive: the liquid fades up, the glow blooms,
+// the button lifts a little, and the letters fill with yellow in a circle
+// that grows from where the pointer came in (the Origin Button effect).
 function LiquidNewCanvasButton({ onClick }: { onClick: () => void }) {
   const [isHovered, setIsHovered] = useState(false);
   const id = useId();
@@ -138,17 +143,23 @@ function LiquidNewCanvasButton({ onClick }: { onClick: () => void }) {
     </>
   );
   return (
-    <div className="relative inline-block w-36 h-10 shrink-0 bg-black rounded-lg">
-      {/* glow */}
-      <div className="absolute w-[112.81%] h-[128.57%] top-[8.57%] left-1/2 -translate-x-1/2 filter blur-[19px] opacity-70 pointer-events-none">
+    // isolate: the fill's mix-blend-overlay borders blend only inside the
+    // button. Left to reach the page, they stopped the New canvas dialog's
+    // backdrop from blurring anything (the header stayed sharp in dark mode).
+    <div
+      className="group/new relative isolate inline-block w-36 h-10 shrink-0 rounded-lg bg-[#1a1a22] ring-1 ring-white/10 transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:ring-white/20 has-[:focus-visible]:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    >
+      {/* glow: only while hovered */}
+      <div className="absolute w-[112.81%] h-[128.57%] top-[8.57%] left-1/2 -translate-x-1/2 filter blur-[19px] opacity-0 transition-opacity duration-500 group-hover/new:opacity-60 group-has-[:focus-visible]/new:opacity-60 pointer-events-none">
         <span className="absolute inset-0 rounded-lg bg-[#d9d9d9] filter blur-[6.5px]" />
         <div className="relative w-full h-full overflow-hidden rounded-lg">
           <Liquid isHovered={isHovered} colors={LIQUID_COLORS} id={`${id}-glow`} />
         </div>
       </div>
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[40%] w-[92.23%] h-[112.85%] rounded-lg bg-[#010128] filter blur-[7.3px] pointer-events-none" />
-      {/* fill */}
-      <div className="relative w-full h-full overflow-hidden rounded-lg pointer-events-none">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[40%] w-[92.23%] h-[112.85%] rounded-lg bg-[#010128] filter blur-[7.3px] opacity-0 transition-opacity duration-500 group-hover/new:opacity-100 group-has-[:focus-visible]/new:opacity-100 pointer-events-none" />
+      {/* fill: the liquid's own colors at rest, just dimmer (a fade would
+          turn it gray); full brightness on hover */}
+      <div className="relative w-full h-full overflow-hidden rounded-lg brightness-[0.62] saturate-[1.3] transition-[filter] duration-500 group-hover/new:brightness-100 group-hover/new:saturate-100 group-has-[:focus-visible]/new:brightness-100 group-has-[:focus-visible]/new:saturate-100 pointer-events-none">
         <span className="absolute inset-0 rounded-lg bg-[#d9d9d9]" />
         <span className="absolute inset-0 rounded-lg bg-black" />
         <Liquid isHovered={isHovered} colors={LIQUID_COLORS} id={`${id}-fill`} />
@@ -167,7 +178,7 @@ function LiquidNewCanvasButton({ onClick }: { onClick: () => void }) {
         onClick={onClick}
         onPointerEnter={startFill}
         onPointerLeave={endFill}
-        className="absolute inset-0 flex items-center justify-center gap-1.5 rounded-lg bg-transparent text-sm font-semibold text-white whitespace-nowrap"
+        className="absolute inset-0 flex items-center justify-center gap-1.5 rounded-lg bg-transparent text-sm font-semibold text-white whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-[#4fb4f2]/70"
       >
         {label}
         {/* a yellow copy of the label, revealed through a growing circle */}
@@ -351,7 +362,9 @@ export default function Dashboard() {
       </div>
 
       {/* header */}
-      <div className="relative z-10 flex items-center justify-between px-8 py-4 border-b border-gray-100 dark:border-[#2e2e3a]">
+      {/* on a phone: a smaller cat and title, so the title never wraps (its
+          letters roll, and wrapped they piled on top of each other) */}
+      <div className="relative z-10 flex items-center justify-between gap-3 px-4 py-4 sm:px-8 border-b border-gray-100 dark:border-[#2e2e3a]">
         <div className="flex items-center gap-2">
           <DotLottieReact
             // key: remount on theme change so the new animation actually loads
@@ -359,9 +372,9 @@ export default function Dashboard() {
             src={isDark ? BLACK_CAT_URL : whiteCatUrl}
             loop
             autoplay
-            style={{ width: 120, height: 120 }}
+            className="size-16 shrink-0 sm:size-[120px]"
           />
-          <h1 className="text-[56px] font-semibold text-gray-900 dark:text-white">
+          <h1 className="whitespace-nowrap text-[34px] font-semibold text-gray-900 sm:text-[56px] dark:text-white">
             <TextRoll>Free-Form</TextRoll>
           </h1>
         </div>
@@ -376,13 +389,14 @@ export default function Dashboard() {
       />
 
       {/* content */}
-      <div className="relative z-10 max-w-4xl mx-auto px-8 py-12">
-        {/* row: title + count | search | new button */}
-        <div className="flex items-center justify-between mb-8 gap-4">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:px-8 sm:py-12">
+        {/* row: title + count | search | new button (the button drops to
+            its own line on a narrow phone instead of squeezing the title) */}
+        <div className="flex flex-wrap items-center justify-between mb-8 gap-4">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2.5">
               {/* "canvases" and the count wobble like a hand-drawn cartoon */}
-              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+              <h2 className="whitespace-nowrap text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
                 Your{" "}
                 <SquigglyText scale={[2, 4]} stepDuration={90} className="text-[#1a8ad4] dark:text-[#6fbdf0]">
                   canvases
@@ -532,7 +546,7 @@ export default function Dashboard() {
                     // 2px outline, so their soft edges can't show through it
                     className="relative w-full rounded-xl bg-white bg-clip-content p-px dark:p-0 transition-[translate,box-shadow] duration-200
                       hover:-translate-x-0.5 hover:-translate-y-0.5
-                      dark:bg-[#1a1a22]
+                      dark:bg-[#1a1a22] dark:ring-1 dark:ring-[#2e2e3a] dark:hover:ring-[#3c3c4a]
                       dark:hover:translate-x-0 dark:hover:translate-y-0 dark:hover:shadow-[0_18px_30px_-20px_rgba(0,0,0,0.7)]"
                   >
                     {/* the canvas's background (dots, grid or blank) behind its sketch */}
