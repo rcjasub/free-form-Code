@@ -21,7 +21,8 @@ The Anthropic API key is the server's own: `ANTHROPIC_API_KEY` in `backend/.env`
 
 
 
-https://github.com/user-attachments/assets/32e81a20-ac7d-43f3-a892-8227f4a9cce2
+
+https://github.com/user-attachments/assets/fcbce990-cd1c-4f64-a776-9a295ed6091a
 
 
 
