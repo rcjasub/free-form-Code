@@ -20,8 +20,7 @@ Getting to know an unfamiliar codebase means reading dozens of files before the 
 The Anthropic API key is the server's own: `ANTHROPIC_API_KEY` in `backend/.env` (see [Environment Variables](#environment-variables)). It's read per request and never sent to the browser or logged.
 
 
-https://github.com/user-attachments/assets/dcaeec8d-259a-4cae-9914-8c7764ea7476
-
+C:\GITHUB\free-form-code\free-form-Code\video\showcase-1.5x.mp4
 
 ## Roadmap
 
